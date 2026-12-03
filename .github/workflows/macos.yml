@@ -78,7 +78,7 @@ jobs:
             fi
             gh release create "$tag" "$asset" "$asset.sha256" --verify-tag --draft \
               --title "myTabs ${tag#v}" --generate-notes "${release_flags[@]}" \
-              --notes "Open the universal DMG and drag myTabs to Applications. It supports both Apple Silicon and Intel Macs running macOS 13 or later. Use the menu bar to check for updates, install a newer version, or open the iPhone Shortcut setup guide."
+              --notes "Open the universal DMG and drag myTabs to Applications. It supports both Apple Silicon and Intel Macs running macOS 13 or later. Use the menu bar to check for and install updates. See the [iPhone Shortcut setup guide](https://github.com/$GH_REPO/blob/$tag/docs/setup.md)."
           fi
           api_url=$(gh release view "$tag" --json apiUrl --jq .apiUrl)
           actual=$(gh api "$api_url" --jq ".assets[] | select(.name == \"$asset\" and .state == \"uploaded\") | .digest")
