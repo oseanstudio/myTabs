@@ -79,7 +79,7 @@ struct MenuContent: View {
                 .disabled(!loginItem.canRegister)
             }
             if let message = loginItem.message { Text(message) }
-            Menu("Software Update") {
+            Menu(updater.available == nil ? "Software Update" : "Update Available") {
                 Toggle("Automatically Check for Updates", isOn: $updater.automaticallyChecks)
                 if let available = updater.available {
                     Button("Update to \(available.version) & Relaunch") {
@@ -91,7 +91,7 @@ struct MenuContent: View {
                         .disabled(updater.isBusy || updater.currentVersion == nil)
                 }
                 if let message = updater.message { Text(message) }
-                Link("GitHub Releases", destination: AppUpdateRelease.releasesPage)
+                SwiftUI.Link("GitHub Releases", destination: AppUpdateRelease.releasesPage)
             }
             Button("Show queue file") { queue.revealQueue() }
             Button("Quit myTabs") { NSApp.terminate(nil) }

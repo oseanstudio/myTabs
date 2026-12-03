@@ -23,12 +23,14 @@ public struct AppVersion: Comparable, CustomStringConvertible, Sendable {
 
 public enum AppUpdateError: LocalizedError {
     case http(Int)
+    case feedUnavailable
     case invalidRelease
     case invalidDownload
 
     public var errorDescription: String? {
         switch self {
         case .http(let status): "GitHub returned HTTP \(status)."
+        case .feedUnavailable: "The public myTabs update feed is unavailable."
         case .invalidRelease: "GitHub did not provide a verified myTabs installer."
         case .invalidDownload: "The downloaded installer did not match the published file."
         }
@@ -91,7 +93,7 @@ public struct AppUpdateRelease: Sendable {
         request.setValue("myTabs/\(current)", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        if status == 404 { return nil }
+        if status == 404 { throw AppUpdateError.feedUnavailable }
         guard status == 200 else { throw AppUpdateError.http(status) }
         return try parse(data, newerThan: current)
     }
@@ -107,7 +109,9 @@ public struct AppUpdateRelease: Sendable {
 
     public func verifyDownload(at file: URL) throws {
         let data = try Data(contentsOf: file, options: .mappedIfSafe)
-        guard data.count == size, SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() == digest else {
+        guard data.count == size else { throw AppUpdateError.invalidDownload }
+        let checksum = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        guard checksum == digest else {
             throw AppUpdateError.invalidDownload
         }
     }
