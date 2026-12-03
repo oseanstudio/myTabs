@@ -1,0 +1,9 @@
+.build/
+build/
+dist/
+.zcode/
+.DS_Store
+._*
+~syncthing~*
+diag.py
+*.shortcut
